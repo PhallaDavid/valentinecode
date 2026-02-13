@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Be My Valentine? 💖</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Pacifico&family=Quicksand:wght@400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background-color: #ffe4e6;
+            margin: 0;
+            overflow: hidden; /* Prevent scrollbars */
+        }
+
+        /* Canvas Background */
+        #heart-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .font-cursive { 
+            font-family: 'Pacifico', cursive; 
+        }
+
+        /* Floating container animation */
+        @keyframes float-card {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+
+        .floating-container {
+            animation: float-card 6s ease-in-out infinite;
+        }
+
+        /* Glassmorphism */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 2px solid rgba(255, 255, 255, 0.8);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            position: relative;
+        }
+
+        /* Removed colorful animated borders for a cleaner look */
+
+        /* Button hover scales */
+        .btn-hover { transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); }
+        .btn-hover:active { transform: scale(0.95); }
+        
+        /* Mobile specific adjustments */
+        @media (max-width: 640px) {
+            .glass-card {
+                padding: 1.5rem !important;
+                width: 90% !important;
+                max-width: 90% !important;
+                margin: 0 auto;
+            }
+            h1 {
+                font-size: 1.75rem !important;
+                line-height: 1.3 !important;
+            }
+            #main-gif {
+                height: 140px !important;
+                width: 140px !important;
+            }
+            .btn-text {
+                font-size: 1rem !important;
+            }
+            /* Adjust button group for very small screens */
+            #button-group {
+                gap: 0.75rem !important;
+            }
+        }
+        /* Music Toggle Button */
+        #music-control {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 100;
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(5px);
+            padding: 10px;
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+        #music-control:hover {
+            transform: scale(1.1);
+            background: rgba(255, 255, 255, 0.9);
+        }
+
+        /* --- Jelly Button CSS (User Requested) --- */
+        .jelly-btn {
+            position: relative;
+            width: 150px;
+            height: 55px;
+            border-radius: 45px;
+            border: none;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        /* Shine effect top */
+        .jelly-btn::before {
+            width: 70%;
+            height: 2px;
+            position: absolute;
+            background-color: rgba(250, 250, 250, 0.678);
+            content: "";
+            filter: blur(1px);
+            top: 7px;
+            border-radius: 50%;
+        }
+
+        /* Shine effect bottom */
+        .jelly-btn::after {
+            width: 70%;
+            height: 2px;
+            position: absolute;
+            background-color: rgba(250, 250, 250, 0.137);
+            content: "";
+            filter: blur(1px);
+            bottom: 7px;
+            border-radius: 50%;
+        }
+
+        .jelly-btn:hover {
+            animation: jello-horizontal 0.9s both;
+        }
+
+        @keyframes jello-horizontal {
+            0% { transform: scale3d(1, 1, 1); }
+            30% { transform: scale3d(1.25, 0.75, 1); }
+            40% { transform: scale3d(0.75, 1.25, 1); }
+            50% { transform: scale3d(1.15, 0.85, 1); }
+            65% { transform: scale3d(0.95, 1.05, 1); }
+            75% { transform: scale3d(1.05, 0.95, 1); }
+            100% { transform: scale3d(1, 1, 1); }
+        }
+
+        /* Yes Button Variant (Pink/Magenta) */
+        #yesBtn {
+            background-color: rgb(219, 39, 119); /* Pink-600 */
+            box-shadow: 
+                0px 10px 10px rgb(244, 114, 182) inset, /* Pink-400 */
+                0px 5px 10px rgba(5, 5, 5, 0.212),
+                0px -10px 10px rgb(157, 23, 77) inset; /* Pink-800 */
+        }
+
+        /* No Button Variant (Red) */
+        #noBtn {
+            background-color: rgb(220, 38, 38); /* Red-600 */
+            box-shadow: 
+                0px 10px 10px rgb(248, 113, 113) inset, /* Red-400 */
+                0px 5px 10px rgba(5, 5, 5, 0.212),
+                0px -10px 10px rgb(153, 27, 27) inset; /* Red-800 */
+        }
+    </style>
+    <!-- YouTube IFrame API -->
+    <script src="https://www.youtube.com/iframe_api"></script>
+<body class="flex flex-col items-center justify-center min-h-screen relative selection:bg-pink-200">
+    
+    <!-- Hidden Youtube Player -->
+    <div id="player" style="position: absolute; top: -9999px; left: -9999px;"></div>
+
+    <!-- Click Overlay to Ensure Sound Plays -->
+    <div id="overlay" class="fixed inset-0 bg-pink-50 z-50 flex flex-col items-center justify-center cursor-pointer transition-opacity duration-1000">
+        <div class="text-center animate-bounce">
+            <div class="text-6xl mb-4">💌</div>
+            <h1 class="text-4xl font-cursive text-pink-600 font-bold">Tap to Open</h1>
+            <p class="text-pink-400 mt-2 text-lg">(Sound recommended 🔊)</p>
+        </div>
+    </div>
+    
+    <!-- Music Control & Status -->
+    <div id="music-container" class="fixed bottom-5 right-5 z-50 flex flex-col items-end gap-2 hidden">
+        <span id="music-status" class="text-xs text-pink-500 font-bold bg-white/80 px-2 py-1 rounded-lg backdrop-blur-sm">Loading...</span>
+        <button id="music-control" onclick="toggleMusic()" class="bg-white/70 hover:bg-white/90 backdrop-blur-md p-3 rounded-full shadow-lg transition-all transform hover:scale-110">
+            🎵
+        </button>
+    </div>
+
+    <!-- Canvas for Heart Animation -->
+    <canvas id="heart-bg"></canvas>
+
+    <!-- Decorative background blobs -->
+    <div class="absolute top-10 left-10 w-32 h-32 bg-pink-300 rounded-full mix-blend-multiply filter blur-2xl opacity-60 animate-blob"></div>
+    <div class="absolute bottom-10 right-10 w-32 h-32 bg-purple-300 rounded-full mix-blend-multiply filter blur-2xl opacity-60 animate-blob animation-delay-2000"></div>
+
+    <div id="container" class="glass-card p-8 rounded-3xl text-center max-w-sm w-full md:max-w-md relative z-10 floating-container mx-4 transition-all duration-300 ease-in-out">
+        
+        <div class="mb-6 flex justify-center">
+            <img id="main-gif" src="https://media.tenor.com/LGXVwQg0cb0AAAAM/%EB%AA%A8%EC%B0%8C%EB%83%A5.gif" 
+                 alt="Cute Girl" class="h-48 w-48 object-cover rounded-2xl shadow-md border-4 border-white transition-all duration-300">
+        </div>
+
+        <h1 id="question" class="text-3xl md:text-4xl font-bold text-pink-600 mb-8 font-cursive drop-shadow-sm leading-tight">
+            Will you be my Valentine? 🌹
+        </h1>
+
+        <div id="button-group" class="flex flex-col sm:flex-row items-center justify-center gap-4 w-full">
+            <button id="yesBtn" class="jelly-btn">
+                Yes! 💖
+            </button>
+            <button id="noBtn" class="jelly-btn">
+                No 😢
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- Music Logic (YouTube API) ---
+        var player;
+        var musicContainer = document.getElementById('music-container');
+        var musicControl = document.getElementById('music-control');
+        var musicStatus = document.getElementById('music-status');
+        var overlay = document.getElementById('overlay');
+        var hasInteraction = false;
+
+        function onYouTubeIframeAPIReady() {
+            var playerConfig = {
+                height: '0',
+                width: '0',
+                videoId: 'Mn_qLC7_ueA', // NISAI - OLICA
+                playerVars: {
+                    'autoplay': 0, 
+                    'controls': 0,
+                    'loop': 1,
+                    'playlist': 'Mn_qLC7_ueA',
+                    'playsinline': 1,
+                    'rel': 0,
+                    'enablejsapi': 1
+                },
+                events: {
+                    'onReady': onPlayerReady,
+                    'onError': onPlayerError,
+                    'onStateChange': onPlayerStateChange
+                }
+            };
+
+            if (window.location.protocol !== 'file:') {
+                playerConfig.playerVars.origin = window.location.origin;
+            }
+
+            player = new YT.Player('player', playerConfig);
+        }
+
+        function onPlayerReady(event) {
+            console.log("Player ready");
+            musicStatus.innerText = "Music Ready";
+            event.target.setVolume(100); 
+            
+            if (hasInteraction) {
+                playMusic();
+            }
+        }
+
+        function playMusic() {
+            if(player && typeof player.playVideo === 'function') {
+                player.unMute();
+                player.setVolume(100);
+                player.playVideo();
+            }
+        }
+
+        function onPlayerStateChange(event) {
+            // -1 (unstarted), 0 (ended), 1 (playing), 2 (paused), 3 (buffering), 5 (video cued)
+            if (event.data == YT.PlayerState.PLAYING) {
+                musicStatus.innerText = "Playing 🎵";
+                musicControl.innerText = "🔇"; // Touch to mute
+                // Fade out status after 3 seconds
+                setTimeout(() => { musicStatus.style.opacity = '0'; }, 3000);
+            } else if (event.data == YT.PlayerState.PAUSED) {
+                musicStatus.style.opacity = '1';
+                musicStatus.innerText = "Paused ⏸️";
+                musicControl.innerText = "▶️";
+            } else if (event.data == YT.PlayerState.BUFFERING) {
+                musicStatus.style.opacity = '1';
+                musicStatus.innerText = "Buffering...";
+            }
+        }
+
+        function onPlayerError(event) {
+            console.error("YouTube Player Error:", event.data);
+            musicStatus.style.opacity = '1';
+            musicStatus.innerText = "Music Error " + event.data;
+            // Error 150 = restrictions
+            if(event.data === 150 || event.data === 101) {
+                musicStatus.innerText = "Video Restricted 🚫";
+            }
+        }
+
+        // Overlay Click Handler
+        overlay.addEventListener('click', function() {
+            hasInteraction = true;
+            overlay.style.opacity = '0'; // Fade out
+            
+            playMusic();
+
+            setTimeout(() => {
+                overlay.style.display = 'none'; // Remove
+                musicContainer.classList.remove('hidden'); // Show music controls
+                musicContainer.classList.add('flex');
+            }, 1000);
+        });
+
+        function toggleMusic() {
+            if (player && typeof player.getPlayerState === 'function') {
+                const state = player.getPlayerState();
+                if (state === YT.PlayerState.PLAYING) {
+                    player.pauseVideo();
+                } else {
+                    playMusic();
+                }
+            }
+        }
+
+        // --- Heart Animation Logic (Canvas) ---
+        const canvas = document.getElementById('heart-bg');
+        const ctx = canvas.getContext('2d');
+        let width, height;
+        let hearts = [];
+
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+
+        window.addEventListener('resize', resize);
+        resize();
+
+        class Heart {
+            constructor() {
+                this.reset();
+                // Start at random y to fill screen initially
+                this.y = Math.random() * height;
+            }
+
+            reset() {
+                this.x = Math.random() * width;
+                this.y = height + 10;
+                this.size = Math.random() * 15 + 5; // Size between 5 and 20
+                this.speed = Math.random() * 1 + 0.5; // Speed between 0.5 and 1.5
+                this.opacity = Math.random() * 0.5 + 0.1;
+                this.oscillation = Math.random() * 2; // Random oscillation speed
+                this.theta = Math.random() * Math.PI * 2;
+                this.color = `rgba(255, 105, 180, ${this.opacity})`; // Pink
+            }
+
+            update() {
+                this.y -= this.speed;
+                this.theta += 0.05;
+                this.x += Math.sin(this.theta) * 0.5; // X oscillation
+
+                if (this.y < -20) {
+                    this.reset();
+                }
+            }
+
+            draw() {
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                let topCurveHeight = this.size * 0.3;
+                ctx.moveTo(this.x, this.y + topCurveHeight);
+                // top left curve
+                ctx.bezierCurveTo(
+                    this.x, this.y, 
+                    this.x - this.size / 2, this.y, 
+                    this.x - this.size / 2, this.y + topCurveHeight
+                );
+
+                // bottom left curve
+                ctx.bezierCurveTo(
+                    this.x - this.size / 2, this.y + (this.size + topCurveHeight) / 2, 
+                    this.x, this.y + (this.size + topCurveHeight) / 1.5, 
+                    this.x, this.y + this.size
+                );
+
+                // bottom right curve
+                ctx.bezierCurveTo(
+                    this.x, this.y + (this.size + topCurveHeight) / 1.5, 
+                    this.x + this.size / 2, this.y + (this.size + topCurveHeight) / 2, 
+                    this.x + this.size / 2, this.y + topCurveHeight
+                );
+
+                // top right curve
+                ctx.bezierCurveTo(
+                    this.x + this.size / 2, this.y, 
+                    this.x, this.y, 
+                    this.x, this.y + topCurveHeight
+                );
+                
+                ctx.fill();
+                ctx.closePath();
+            }
+        }
+
+        function initHearts() {
+            hearts = [];
+            for (let i = 0; i < 50; i++) {
+                hearts.push(new Heart());
+            }
+        }
+
+        function animateHearts() {
+            ctx.clearRect(0, 0, width, height);
+            hearts.forEach(heart => {
+                heart.update();
+                heart.draw();
+            });
+            requestAnimationFrame(animateHearts);
+        }
+
+        initHearts();
+        animateHearts();
+
+
+        // --- Interaction Logic ---
+        const yesBtn = document.getElementById('yesBtn');
+        const noBtn = document.getElementById('noBtn');
+        const question = document.getElementById('question');
+        const mainGif = document.getElementById('main-gif');
+        const container = document.getElementById('container');
+
+        let noCount = 0;
+        const phrases = [
+            "No 😢",
+            "Are you sure?",
+            "Really sure??",
+            "Please don't!",
+            "I'm gonna cry...",
+            "Breaking my heart ;(",
+            "Don't do this...",
+            "Please? 🥺",
+            "Pretty please?",
+            "Last chance!",
+        ];
+
+        const sadGifRegex = "https://gifsec.com/wp-content/uploads/2022/09/sad-gif-19.gif";
+        const happyGifRegex = "https://media3.giphy.com/media/v1.Y2lkPTZjMDliOTUyeDg2a2N1dWg4ZXF1c2R4czUyaHY4Zzh5Y3NoZ3dtdGozeXZlMWd1diZlcD12MV9naWZzX3NlYXJjaCZjdD1n/hxERQNWQudqSF1iDnr/source.gif"; // Happy cat jumping
+
+        // Preload images
+        new Image().src = sadGifRegex;
+        new Image().src = happyGifRegex;
+
+        noBtn.addEventListener('click', () => {
+            noCount++;
+            noBtn.innerText = phrases[Math.min(noCount, phrases.length - 1)];
+            
+            // Grow Yes button
+            const currentFontSize = parseFloat(window.getComputedStyle(yesBtn).fontSize);
+            const newFontSize = currentFontSize * 1.2; 
+            const maxFontSize = 100; // Cap it reasonable for mobile
+            
+            if (newFontSize < maxFontSize) {
+                // Also scale dimensions lightly to match 
+                const currentWidth = parseFloat(window.getComputedStyle(yesBtn).width);
+                const currentHeight = parseFloat(window.getComputedStyle(yesBtn).height);
+                yesBtn.style.width = `${currentWidth * 1.1}px`;
+                yesBtn.style.height = `${currentHeight * 1.1}px`;
+            }
+
+            // Move No button randomly but keep somewhat visible
+            const containerRect = container.getBoundingClientRect();
+            // Calculate random position within container vicinity or just shake
+            const randomX = (Math.random() - 0.5) * 100;
+            const randomY = (Math.random() - 0.5) * 100;
+            
+            noBtn.style.transform = `translate(${randomX}px, ${randomY}px)`;
+            
+            // Change image to sad
+            mainGif.src = sadGifRegex;
+        });
+
+        yesBtn.addEventListener('click', () => {
+            container.innerHTML = `
+                <div class="flex flex-col items-center animate-bounce-in">
+                    <img src="${happyGifRegex}" 
+                         class="h-64 w-64 rounded-2xl mb-6 border-4 border-emerald-300 shadow-xl object-cover">
+                    <h1 class="text-3xl md:text-4xl font-bold text-pink-600 font-cursive mb-4 text-center">Yay! Happy Valentine's! ❤️</h1>
+                    <p class="text-lg text-pink-500 font-medium">I knew you'd say yes!</p>
+                </div>
+            `;
+            // Trigger more confetti or hearts
+            for(let i=0; i < 20; i++) hearts.push(new Heart());
+        });
+    </script>
+</body>
+</html>
