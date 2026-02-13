@@ -184,16 +184,16 @@
     <div id="overlay" class="fixed inset-0 bg-pink-50 z-50 flex flex-col items-center justify-center cursor-pointer transition-opacity duration-1000">
         <div class="text-center animate-bounce">
             <div class="text-6xl mb-4">💌</div>
-            <h1 class="text-4xl font-cursive text-pink-600 font-bold">Tap to Open</h1>
-            <p class="text-pink-400 mt-2 text-lg">(Sound recommended 🔊)</p>
+            <h1 id="overlay-text" class="text-4xl font-cursive text-pink-600 font-bold">Loading Music...</h1>
+            <p id="overlay-subtext" class="text-pink-400 mt-2 text-lg">(Please wait...)</p>
         </div>
     </div>
     
     <!-- Music Control & Status -->
     <div id="music-container" class="fixed bottom-5 right-5 z-50 flex flex-col items-end gap-2 hidden">
-        <span id="music-status" class="text-xs text-pink-500 font-bold bg-white/80 px-2 py-1 rounded-lg backdrop-blur-sm">Loading...</span>
+        <span id="music-status" class="text-xs text-pink-500 font-bold bg-white/80 px-2 py-1 rounded-lg backdrop-blur-sm">Playing 🎵</span>
         <button id="music-control" onclick="toggleMusic()" class="bg-white/70 hover:bg-white/90 backdrop-blur-md p-3 rounded-full shadow-lg transition-all transform hover:scale-110">
-            🎵
+            🔇
         </button>
     </div>
 
@@ -232,15 +232,17 @@
         var musicControl = document.getElementById('music-control');
         var musicStatus = document.getElementById('music-status');
         var overlay = document.getElementById('overlay');
-        var hasInteraction = false;
+        var overlayText = document.getElementById('overlay-text');
+        var overlaySubtext = document.getElementById('overlay-subtext');
+        var isPlayerReady = false;
 
         function onYouTubeIframeAPIReady() {
             var playerConfig = {
                 height: '0',
                 width: '0',
-                videoId: 'Mn_qLC7_ueA', // NISAI - OLICA
+                videoId: 'Mn_qLC7_ueA',
                 playerVars: {
-                    'autoplay': 0, 
+                    'autoplay': 1, // Try to autoplay (muted likely)
                     'controls': 0,
                     'loop': 1,
                     'playlist': 'Mn_qLC7_ueA',
@@ -264,13 +266,23 @@
 
         function onPlayerReady(event) {
             console.log("Player ready");
-            musicStatus.innerText = "Music Ready";
-            event.target.setVolume(100); 
+            isPlayerReady = true;
+            // Provide visual cue that we are ready
+            overlayText.innerText = "Tap to Open 💌";
+            overlaySubtext.innerText = "(Music Ready! Click here)";
+            overlay.classList.add('cursor-pointer');
             
-            if (hasInteraction) {
-                playMusic();
-            }
+            event.target.setVolume(100); 
         }
+
+        // Fallback: If player doesn't load in 4 seconds, let them in anyway
+        setTimeout(() => {
+            if (!isPlayerReady) {
+                isPlayerReady = true;
+                overlayText.innerText = "Tap to Open 💌";
+                overlaySubtext.innerText = "(Tap to start)";
+            }
+        }, 4000);
 
         function playMusic() {
             if(player && typeof player.playVideo === 'function') {
@@ -281,11 +293,9 @@
         }
 
         function onPlayerStateChange(event) {
-            // -1 (unstarted), 0 (ended), 1 (playing), 2 (paused), 3 (buffering), 5 (video cued)
             if (event.data == YT.PlayerState.PLAYING) {
                 musicStatus.innerText = "Playing 🎵";
-                musicControl.innerText = "🔇"; // Touch to mute
-                // Fade out status after 3 seconds
+                musicControl.innerText = "🔇"; 
                 setTimeout(() => { musicStatus.style.opacity = '0'; }, 3000);
             } else if (event.data == YT.PlayerState.PAUSED) {
                 musicStatus.style.opacity = '1';
@@ -301,15 +311,12 @@
             console.error("YouTube Player Error:", event.data);
             musicStatus.style.opacity = '1';
             musicStatus.innerText = "Music Error " + event.data;
-            // Error 150 = restrictions
-            if(event.data === 150 || event.data === 101) {
-                musicStatus.innerText = "Video Restricted 🚫";
-            }
         }
 
         // Overlay Click Handler
         overlay.addEventListener('click', function() {
-            hasInteraction = true;
+            if (!isPlayerReady) return; // Don't allow click until ready
+
             overlay.style.opacity = '0'; // Fade out
             
             playMusic();
